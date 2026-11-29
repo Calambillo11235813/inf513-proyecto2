@@ -4,6 +4,8 @@ import './bootstrap';
 import { createInertiaApp } from '@inertiajs/react';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { createRoot } from 'react-dom/client';
+import ErrorBoundary from './Components/ErrorBoundary';
+import NetworkErrorBanner from './Components/NetworkErrorBanner';
 
 /**
  * Punto de entrada del frontend en React para Inertia.js (Portal FEDER).
@@ -19,10 +21,15 @@ createInertiaApp({
             `./Pages/${name}.jsx`,
             import.meta.glob('./Pages/**/*.jsx'),
         ),
-    // Monta la aplicación React en el elemento raíz del DOM
+    // Monta la aplicación React en el elemento raíz del DOM con protección ante fallos
     setup({ el, App, props }) {
         const root = createRoot(el);
-        root.render(<App {...props} />);
+        root.render(
+            <ErrorBoundary>
+                <App {...props} />
+                <NetworkErrorBanner />
+            </ErrorBoundary>,
+        );
     },
     // Barra de progreso de carga superior
     progress: {
