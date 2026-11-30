@@ -30,7 +30,7 @@ class CheckRole
                 abort(403, 'Acceso denegado: No cuenta con permisos para este recurso.');
             }
 
-            return redirect()->route('admin.dashboard')->with('error', 'Acceso denegado: Se requiere rol ' . implode(' o ', $roles) . ' para acceder a este módulo.');
+            return redirect()->route($user->rutaInicioAdmin())->with('error', 'Acceso denegado: Se requiere rol ' . implode(' o ', $roles) . ' para acceder a este módulo.');
         }
 
         return $next($request);

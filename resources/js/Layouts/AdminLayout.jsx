@@ -55,16 +55,15 @@ export default function AdminLayout({ title, children }) {
 
                 {/* Menú de navegación jerárquico */}
                 <nav className="p-4 space-y-1.5 flex-1">
-                    <Link
-                        href={route('admin.dashboard')}
-                        className={`flex items-center px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${route().current('admin.dashboard') ? 'bg-emerald-600 text-white shadow' : 'text-slate-300 hover:bg-slate-800 hover:text-white'}`}
-                    >
-                        <span className="mr-3">📊</span> Dashboard
-                    </Link>
-
                     {/* Módulos exclusivos para el rol Director */}
                     {roleName.toLowerCase() === 'director' && (
                         <>
+                            <Link
+                                href={route('admin.dashboard')}
+                                className={`flex items-center px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${route().current('admin.dashboard') ? 'bg-emerald-600 text-white shadow' : 'text-slate-300 hover:bg-slate-800 hover:text-white'}`}
+                            >
+                                <span className="mr-3">📊</span> Dashboard
+                            </Link>
                             <Link
                                 href={route('admin.usuarios.index')}
                                 className={`flex items-center px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${route().current('admin.usuarios.*') ? 'bg-emerald-600 text-white shadow' : 'text-slate-300 hover:bg-slate-800 hover:text-white'}`}

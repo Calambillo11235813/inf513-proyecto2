@@ -66,21 +66,21 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [AuthenticatedSessionController::class, 'store'])->name('login.store');
 });
 
-// Atajo para acceder a la raíz del panel administrativo
-Route::get('/admin', function () {
-    return redirect()->route('admin.dashboard');
-})->middleware('auth');
+// Atajo para acceder a la raíz del panel administrativo según rol
+Route::get('/admin', function (\Illuminate\Http\Request $request) {
+    return redirect()->route($request->user()->rutaInicioAdmin());
+})->middleware('auth')->name('admin.home');
 
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
 
     // Rutas del Panel Administrativo (/admin)
     Route::prefix('admin')->name('admin.')->group(function () {
-        // Dashboard general para Director, Secretaria e Instructor
-        Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-
         // Módulos con Acceso Exclusivo para Director
         Route::middleware('role:Director')->group(function () {
+            // Dashboard general (Exclusivo Director)
+            Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
             // CU-01: Usuarios y Roles
             Route::get('/usuarios', [UsuarioController::class, 'index'])->name('usuarios.index');
             Route::get('/usuarios/crear', [UsuarioController::class, 'create'])->name('usuarios.create');

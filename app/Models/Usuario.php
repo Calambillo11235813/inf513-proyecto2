@@ -128,4 +128,24 @@ class Usuario extends Authenticatable
     {
         return $this->hasRole('Instructor');
     }
+
+    /**
+     * Devuelve la ruta de inicio en el panel administrativo según el rol del usuario.
+     */
+    public function rutaInicioAdmin(): string
+    {
+        if ($this->isDirector()) {
+            return 'admin.dashboard';
+        }
+
+        if ($this->isInstructor()) {
+            return 'admin.noticias.index';
+        }
+
+        if ($this->isSecretaria()) {
+            return 'admin.aportes.index';
+        }
+
+        return 'public.nosotros';
+    }
 }

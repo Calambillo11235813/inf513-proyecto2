@@ -62,7 +62,7 @@ export default function PublicLayout({ children }) {
                                     </span>
                                 </div>
                                 <Link
-                                    href={route('admin.dashboard')}
+                                    href={route('admin.home')}
                                     className="inline-flex items-center space-x-2 px-3.5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold shadow-sm transition"
                                 >
                                     <span>Panel de Control</span>
