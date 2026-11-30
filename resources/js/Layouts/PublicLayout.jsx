@@ -1,13 +1,12 @@
 import React from 'react';
 import { Link, usePage } from '@inertiajs/react';
-import logoFeder from '../../images/LOGO FEDER.png';
 
 /**
  * Plantilla Pública de Navegación (PublicLayout).
  * Cabecera institucional FEDER, navegación principal y pie de página corporativo.
  */
 export default function PublicLayout({ children }) {
-    const { auth, visitas_sitio } = usePage().props;
+    const { auth, visitas_sitio, logo_url } = usePage().props;
     const user = auth?.user;
 
     return (
@@ -103,7 +102,7 @@ export default function PublicLayout({ children }) {
                     <div>
                         <div className="mb-3">
                             <img
-                                src={logoFeder}
+                                src={logo_url}
                                 alt="Fundación FEDER"
                                 className="h-9 w-auto object-contain select-none"
                             />

@@ -2,7 +2,6 @@ import React from 'react';
 import { Head, usePage } from '@inertiajs/react';
 import PublicLayout from '@/Layouts/PublicLayout';
 import SocialIcon from '@/Components/SocialIcon';
-import logoFeder from '../../../images/LOGO FEDER.png';
 
 /**
  * Estilos y colores oficiales según la red social.
@@ -21,7 +20,7 @@ function getBrandStyle(plataforma = '') {
  * Vista Pública de Contenidos Institucionales (Quiénes Somos - CU-02).
  */
 export default function Nosotros({ paginas, redes }) {
-    const { visitas_sitio } = usePage().props;
+    const { visitas_sitio, logo_url } = usePage().props;
     const mision = paginas?.['Mision']?.contenido || 'Comprometidos con el desarrollo rural integral.';
     const vision = paginas?.['Vision']?.contenido || 'Liderar el crecimiento productivo de las comunidades.';
     const objetivos = paginas?.['Objetivos']?.contenido || 'Fortalecer la capacidad técnica y artesanal de la Chiquitanía.';
@@ -57,7 +56,7 @@ export default function Nosotros({ paginas, redes }) {
                     <div className="mt-5 flex justify-center">
                         <h1 className="sr-only">Fundación FEDER</h1>
                         <img
-                            src={logoFeder}
+                            src={logo_url}
                             alt="Fundación FEDER"
                             className="h-20 sm:h-24 w-auto object-contain select-none"
                         />

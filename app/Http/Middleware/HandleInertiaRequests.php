@@ -50,6 +50,7 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $user,
             ],
+            'logo_url' => asset('images/logo-feder.png'),
             'visitas_sitio' => $visitasSitio,
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
