@@ -31,6 +31,7 @@ class UpdateTestimonioRequest extends FormRequest
             'texto' => ['required', 'string'],
             'fotografia_archivo' => ['nullable', 'file', 'image', 'mimes:jpeg,png,jpg,webp', 'max:5120'],
             'fotografia' => ['nullable', 'string', 'max:255'],
+            'eliminar_fotografia' => ['nullable', 'boolean'],
             'enlace_audiovisual' => ['nullable', 'string', 'max:255'],
             'estado' => ['required', 'in:Publicado,Borrador,Inactivo'],
             'comunidad_id' => ['required', 'integer', Rule::exists(Comunidad::class, 'id_comunidad')],
@@ -49,6 +50,11 @@ class UpdateTestimonioRequest extends FormRequest
             'texto.required' => 'El relato o texto del testimonio es obligatorio.',
             'comunidad_id.required' => 'Debe asociar el testimonio a una comunidad.',
             'comunidad_id.exists' => 'La comunidad seleccionada no es válida.',
+            'fotografia_archivo.image' => 'El archivo seleccionado debe ser una imagen válida.',
+            'fotografia_archivo.mimes' => 'La fotografía debe ser JPG, PNG o WebP.',
+            'fotografia_archivo.max' => 'La fotografía no puede superar los 5 MB.',
+            'fotografia.max' => 'La URL de la fotografía no puede superar los 255 caracteres.',
+            'enlace_audiovisual.max' => 'El enlace de video no puede superar los 255 caracteres.',
         ];
     }
 }

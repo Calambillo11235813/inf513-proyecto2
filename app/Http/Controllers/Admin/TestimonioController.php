@@ -22,6 +22,7 @@ use Inertia\Response;
  */
 class TestimonioController extends Controller
 {
+    public const FOTO_PREDETERMINADA = 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=800&auto=format&fit=crop&q=80';
     /**
      * Muestra la lista de testimonios y comunidades asociadas.
      */
@@ -49,12 +50,16 @@ class TestimonioController extends Controller
     public function store(StoreTestimonioRequest $request): RedirectResponse
     {
         $data = $request->validated();
+        unset($data['fotografia_archivo']);
+        $urlFoto = trim((string) ($data['fotografia'] ?? ''));
 
         if ($request->hasFile('fotografia_archivo')) {
             $path = $request->file('fotografia_archivo')->store('testimonios', 'public');
             $data['fotografia'] = '/storage/' . $path;
-        } elseif (empty($data['fotografia'])) {
-            $data['fotografia'] = 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=800&auto=format&fit=crop&q=80';
+        } elseif ($urlFoto !== '') {
+            $data['fotografia'] = $urlFoto;
+        } else {
+            $data['fotografia'] = self::FOTO_PREDETERMINADA;
         }
 
         $testimonio = Testimonio::create($data);
@@ -72,11 +77,20 @@ class TestimonioController extends Controller
     {
         $testimonio = Testimonio::findOrFail($id);
         $data = $request->validated();
+        $eliminarFoto = $request->boolean('eliminar_fotografia');
+        $urlFoto = trim((string) ($data['fotografia'] ?? ''));
+        unset($data['fotografia_archivo'], $data['eliminar_fotografia'], $data['fotografia']);
 
         if ($request->hasFile('fotografia_archivo')) {
             MediaPublicoService::eliminar($testimonio->getRawOriginal('fotografia'));
             $path = $request->file('fotografia_archivo')->store('testimonios', 'public');
             $data['fotografia'] = '/storage/' . $path;
+        } elseif ($eliminarFoto) {
+            MediaPublicoService::eliminar($testimonio->getRawOriginal('fotografia'));
+            $data['fotografia'] = self::FOTO_PREDETERMINADA;
+        } elseif ($urlFoto !== '' && $urlFoto !== $testimonio->fotografia && $urlFoto !== $testimonio->getRawOriginal('fotografia')) {
+            MediaPublicoService::eliminar($testimonio->getRawOriginal('fotografia'));
+            $data['fotografia'] = $urlFoto;
         }
 
         $testimonio->update($data);
