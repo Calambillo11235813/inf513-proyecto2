@@ -1,8 +1,15 @@
-# Protección de la raíz del proyecto Laravel en despliegues por subdirectorio (Apache 2.4 / Fedora Linux)
+# Protección y enrutamiento limpio sin "/public" en la URL (Apache 2.4 / Fedora Linux)
 Options -Indexes
 
 <IfModule mod_rewrite.c>
     RewriteEngine On
+
+    # 0. Preservar cabeceras de autorización y XSRF
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    RewriteCond %{HTTP:x-xsrf-token} .
+    RewriteRule .* - [E=HTTP_X_XSRF_TOKEN:%{HTTP:X-XSRF-Token}]
 
     # 1. Bloquear acceso directo a archivos y carpetas ocultas (.env, .git, .htaccess, etc.)
     RewriteRule (^|/)\.(?!well-known/) - [F,L]
@@ -13,7 +20,10 @@ Options -Indexes
     # 3. Bloquear archivos sensibles en la raíz del proyecto
     RewriteRule ^(artisan|composer\.(json|lock)|package(-lock)?\.json|phpunit\.xml|jsconfig\.json|.*\.md|.*\.log|.*\.sql|.*\.bat|.*\.config\.js)$ - [F,L,NC]
 
-    # 4. Redirigir la raíz del proyecto hacia /public/ (compatible con Alias de Apache)
-    RewriteCond %{REQUEST_URI} ^(.*?)/?$
-    RewriteRule ^$ %1/public/ [R=302,L]
+    # 4. Servir archivos estáticos públicos (CSS/JS, imágenes, favicon) sin mostrar /public en la URL
+    RewriteRule ^(build/.*|images/.*|favicon\.ico|robots\.txt)$ public/$1 [L]
+
+    # 5. Enviar el resto de peticiones a index.php (raíz)
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ index.php [L]
 </IfModule>
