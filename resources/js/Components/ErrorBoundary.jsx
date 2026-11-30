@@ -55,7 +55,7 @@ export default class ErrorBoundary extends React.Component {
                                     ↻ Recargar página
                                 </button>
                                 <a
-                                    href="/"
+                                    href={typeof route === 'function' ? route('home') : '/'}
                                     className="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold border border-slate-200 transition"
                                 >
                                     ← Ir al inicio

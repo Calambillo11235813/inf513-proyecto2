@@ -16,7 +16,7 @@ export default function PublicLayout({ children }) {
             <header className="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm print:hidden">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
                     {/* Logotipo FEDER */}
-                    <Link href="/" className="flex items-center space-x-3 group">
+                    <Link href={route('home')} className="flex items-center space-x-3 group">
                         <div className="w-11 h-11 rounded-xl bg-emerald-700 flex items-center justify-center text-white font-extrabold text-2xl shadow group-hover:bg-emerald-800 transition">
                             F
                         </div>
@@ -32,19 +32,19 @@ export default function PublicLayout({ children }) {
 
                     {/* Enlaces de Navegación Principal */}
                     <nav className="hidden md:flex items-center space-x-6 text-sm font-medium text-slate-600">
-                        <Link href="/nosotros" className={`hover:text-emerald-700 transition ${route().current('public.nosotros') ? 'text-emerald-700 font-bold' : ''}`}>
+                        <Link href={route('public.nosotros')} className={`hover:text-emerald-700 transition ${route().current('public.nosotros') ? 'text-emerald-700 font-bold' : ''}`}>
                             Quiénes Somos
                         </Link>
-                        <Link href="/comunidades" className={`hover:text-emerald-700 transition ${route().current('public.comunidades.*') ? 'text-emerald-700 font-bold' : ''}`}>
+                        <Link href={route('public.comunidades.index')} className={`hover:text-emerald-700 transition ${route().current('public.comunidades.*') ? 'text-emerald-700 font-bold' : ''}`}>
                             Comunidades
                         </Link>
-                        <Link href="/campanas" className={`hover:text-emerald-700 transition ${route().current('public.campanas.*') ? 'text-emerald-700 font-bold' : ''}`}>
+                        <Link href={route('public.campanas.index')} className={`hover:text-emerald-700 transition ${route().current('public.campanas.*') ? 'text-emerald-700 font-bold' : ''}`}>
                             Campañas
                         </Link>
-                        <Link href="/noticias" className={`hover:text-emerald-700 transition ${route().current('public.noticias.*') ? 'text-emerald-700 font-bold' : ''}`}>
+                        <Link href={route('public.noticias.index')} className={`hover:text-emerald-700 transition ${route().current('public.noticias.*') ? 'text-emerald-700 font-bold' : ''}`}>
                             Noticias y Medios
                         </Link>
-                        <Link href="/contacto" className={`hover:text-emerald-700 transition ${route().current('public.contacto.*') ? 'text-emerald-700 font-bold' : ''}`}>
+                        <Link href={route('public.contacto.index')} className={`hover:text-emerald-700 transition ${route().current('public.contacto.*') ? 'text-emerald-700 font-bold' : ''}`}>
                             Contacto
                         </Link>
                     </nav>
@@ -129,11 +129,11 @@ export default function PublicLayout({ children }) {
                             Portal Institucional
                         </h4>
                         <ul className="space-y-1.5">
-                            <li><Link href="/nosotros" className="hover:text-white transition">Nuestra Misión y Visión</Link></li>
-                            <li><Link href="/comunidades" className="hover:text-white transition">Comunidades y Programas</Link></li>
-                            <li><Link href="/campanas" className="hover:text-white transition">Campañas de Crowdfunding</Link></li>
-                            <li><Link href="/noticias" className="hover:text-white transition">Noticias y Publicaciones</Link></li>
-                            <li><Link href="/contacto" className="hover:text-white transition">Buzón de Consultas y Contacto</Link></li>
+                            <li><Link href={route('public.nosotros')} className="hover:text-white transition">Nuestra Misión y Visión</Link></li>
+                            <li><Link href={route('public.comunidades.index')} className="hover:text-white transition">Comunidades y Programas</Link></li>
+                            <li><Link href={route('public.campanas.index')} className="hover:text-white transition">Campañas de Crowdfunding</Link></li>
+                            <li><Link href={route('public.noticias.index')} className="hover:text-white transition">Noticias y Publicaciones</Link></li>
+                            <li><Link href={route('public.contacto.index')} className="hover:text-white transition">Buzón de Consultas y Contacto</Link></li>
                             <li><Link href={route('login')} className="hover:text-emerald-400 transition">Panel de Administración</Link></li>
                         </ul>
                     </div>

@@ -30,7 +30,7 @@ export default function Show({ campana }) {
             {/* Cabecera / Breadcrumbs */}
             <nav className="bg-slate-100 border-b border-slate-200 py-3">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-xs text-slate-500 flex items-center space-x-2">
-                    <Link href="/" className="hover:text-emerald-700">Inicio</Link>
+                    <Link href={route('home')} className="hover:text-emerald-700">Inicio</Link>
                     <span>/</span>
                     <Link href={route('public.campanas.index')} className="hover:text-emerald-700">Campañas</Link>
                     <span>/</span>
