@@ -21,6 +21,18 @@ class AporteRequest extends FormRequest
     }
 
     /**
+     * Normaliza el correo electrónico a minúsculas antes de validar y almacenar.
+     */
+    protected function prepareForValidation(): void
+    {
+        if ($this->has('correo_donante')) {
+            $this->merge([
+                'correo_donante' => mb_strtolower(trim((string) $this->input('correo_donante'))),
+            ]);
+        }
+    }
+
+    /**
      * Reglas de validación aplicadas a la solicitud de donación.
      */
     public function rules(): array

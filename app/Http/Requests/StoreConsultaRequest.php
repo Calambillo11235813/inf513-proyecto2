@@ -18,6 +18,18 @@ class StoreConsultaRequest extends FormRequest
     }
 
     /**
+     * Normaliza el correo electrónico a minúsculas antes de validar y almacenar.
+     */
+    protected function prepareForValidation(): void
+    {
+        if ($this->has('correo_remitente')) {
+            $this->merge([
+                'correo_remitente' => mb_strtolower(trim((string) $this->input('correo_remitente'))),
+            ]);
+        }
+    }
+
+    /**
      * Reglas de validación acordes al esquema feder.consulta.
      */
     public function rules(): array

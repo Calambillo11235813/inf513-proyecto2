@@ -48,10 +48,10 @@ class LoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
-        $email = trim($this->input('email'));
+        $email = mb_strtolower(trim((string) $this->input('email')));
         $password = $this->input('password');
 
-        $user = Usuario::where('correo_electronico', $email)->first();
+        $user = Usuario::whereRaw('LOWER(correo_electronico) = ?', [$email])->first();
 
         if (!$user) {
             RateLimiter::hit($this->throttleKey());
