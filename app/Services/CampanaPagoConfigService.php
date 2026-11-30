@@ -33,8 +33,13 @@ class CampanaPagoConfigService
     {
         $all = self::readAll();
         $saved = $all[(string) $campanaId] ?? [];
+        $config = array_merge(self::DEFAULTS, is_array($saved) ? $saved : []);
 
-        return array_merge(self::DEFAULTS, is_array($saved) ? $saved : []);
+        if (! empty($config['qr_imagen']) && is_string($config['qr_imagen'])) {
+            $config['qr_imagen'] = MediaPublicoService::urlPublica($config['qr_imagen']);
+        }
+
+        return $config;
     }
 
     /**
@@ -49,7 +54,8 @@ class CampanaPagoConfigService
         bool $eliminarQr = false
     ): array {
         $all = self::readAll();
-        $actual = self::get($campanaId);
+        $saved = $all[(string) $campanaId] ?? [];
+        $actual = array_merge(self::DEFAULTS, is_array($saved) ? $saved : []);
 
         $qrUrl = $actual['qr_imagen'];
 
@@ -132,9 +138,6 @@ class CampanaPagoConfigService
 
     private static function deleteQrFile(string $qrUrl): void
     {
-        if (str_starts_with($qrUrl, '/storage/')) {
-            $relativo = str_replace('/storage/', '', $qrUrl);
-            Storage::disk('public')->delete($relativo);
-        }
+        MediaPublicoService::eliminar($qrUrl);
     }
 }

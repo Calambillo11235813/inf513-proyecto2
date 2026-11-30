@@ -8,6 +8,7 @@ use App\Http\Requests\UpdateTestimonioRequest;
 use App\Models\Auditoria;
 use App\Models\Comunidad;
 use App\Models\Testimonio;
+use App\Services\MediaPublicoService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -73,9 +74,7 @@ class TestimonioController extends Controller
         $data = $request->validated();
 
         if ($request->hasFile('fotografia_archivo')) {
-            if (str_starts_with($testimonio->fotografia, '/storage/')) {
-                Storage::disk('public')->delete(str_replace('/storage/', '', $testimonio->fotografia));
-            }
+            MediaPublicoService::eliminar($testimonio->getRawOriginal('fotografia'));
             $path = $request->file('fotografia_archivo')->store('testimonios', 'public');
             $data['fotografia'] = '/storage/' . $path;
         }
@@ -96,9 +95,7 @@ class TestimonioController extends Controller
         $testimonio = Testimonio::findOrFail($id);
         $titulo = $testimonio->titulo;
 
-        if (str_starts_with($testimonio->fotografia, '/storage/')) {
-            Storage::disk('public')->delete(str_replace('/storage/', '', $testimonio->fotografia));
-        }
+        MediaPublicoService::eliminar($testimonio->getRawOriginal('fotografia'));
 
         $testimonio->delete();
 

@@ -18,7 +18,9 @@ use App\Http\Controllers\Public\PublicCampanaController;
 use App\Http\Controllers\Public\PublicComunidadController;
 use App\Http\Controllers\Public\PublicConsultaController;
 use App\Http\Controllers\Public\PublicNoticiaController;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Mapeo de Rutas del Portal FEDER (ROUTES_MAP.md)
@@ -28,6 +30,16 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', function () {
     return redirect()->route('public.nosotros');
 })->name('home');
+
+// Servicio directo de archivos subidos (noticias, galerías, testimonios, QR) sin depender de symlinks
+Route::get('/media/{path}', function (string $path) {
+    $clean = ltrim(str_replace('..', '', $path), '/');
+    /** @var FilesystemAdapter $disk */
+    $disk = Storage::disk('public');
+    abort_unless($clean !== '' && $disk->exists($clean), 404);
+
+    return $disk->response($clean);
+})->where('path', '.*')->name('public.media');
 
 // Rutas Públicas (Visitante / Donante)
 Route::get('/nosotros', [InstitucionalController::class, 'showPublic'])->name('public.nosotros');

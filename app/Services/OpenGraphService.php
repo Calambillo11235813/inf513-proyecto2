@@ -127,8 +127,9 @@ class OpenGraphService
      */
     private static function medidas(string $ruta): ?array
     {
-        $archivo = str_starts_with($ruta, '/storage/')
-            ? Storage::disk('public')->path(substr($ruta, strlen('/storage/')))
+        $relativa = MediaPublicoService::rutaRelativa($ruta);
+        $archivo = $relativa !== null
+            ? Storage::disk('public')->path($relativa)
             : public_path(ltrim($ruta, '/'));
 
         if (!is_file($archivo)) {

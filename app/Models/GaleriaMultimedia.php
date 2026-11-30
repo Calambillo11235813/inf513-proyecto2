@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\MediaPublicoService;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -30,6 +31,14 @@ class GaleriaMultimedia extends Model
     protected $casts = [
         'fecha_carga' => 'datetime',
     ];
+
+    /**
+     * Resuelve imágenes subidas localmente con la URL completa del portal (/media/...).
+     */
+    public function getUrlArchivoAttribute(?string $value): ?string
+    {
+        return MediaPublicoService::urlPublica($value);
+    }
 
     /**
      * Noticia a la que pertenece este elemento multimedia.

@@ -190,11 +190,11 @@ class ComprobanteAportePdfService
      */
     private function cargarImagenQrComoJpeg(string $qrUrl): ?array
     {
-        if (!function_exists('imagecreatefromstring') || !str_starts_with($qrUrl, '/storage/')) {
+        $relativo = MediaPublicoService::rutaRelativa($qrUrl);
+        if (!function_exists('imagecreatefromstring') || $relativo === null) {
             return null;
         }
 
-        $relativo = str_replace('/storage/', '', $qrUrl);
         if (!Storage::disk('public')->exists($relativo)) {
             return null;
         }

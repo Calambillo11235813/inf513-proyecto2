@@ -7,6 +7,7 @@ use App\Http\Requests\StoreNoticiaRequest;
 use App\Http\Requests\UpdateNoticiaRequest;
 use App\Models\Auditoria;
 use App\Models\Noticia;
+use App\Services\MediaPublicoService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -108,10 +109,7 @@ class NoticiaController extends Controller
 
         if ($request->hasFile('imagen_archivo')) {
             // Eliminar imagen anterior si era local
-            if (str_starts_with($noticia->imagen_principal, '/storage/')) {
-                $antiguo = str_replace('/storage/', '', $noticia->imagen_principal);
-                Storage::disk('public')->delete($antiguo);
-            }
+            MediaPublicoService::eliminar($noticia->getRawOriginal('imagen_principal'));
             $path = $request->file('imagen_archivo')->store('noticias', 'public');
             $data['imagen_principal'] = '/storage/' . $path;
         }
@@ -133,16 +131,10 @@ class NoticiaController extends Controller
         $titulo = $noticia->titulo;
 
         // Limpieza de archivos locales si existen
-        if (str_starts_with($noticia->imagen_principal, '/storage/')) {
-            $archivo = str_replace('/storage/', '', $noticia->imagen_principal);
-            Storage::disk('public')->delete($archivo);
-        }
+        MediaPublicoService::eliminar($noticia->getRawOriginal('imagen_principal'));
 
         foreach ($noticia->galerias as $multimedia) {
-            if (str_starts_with($multimedia->url_archivo, '/storage/')) {
-                $arch = str_replace('/storage/', '', $multimedia->url_archivo);
-                Storage::disk('public')->delete($arch);
-            }
+            MediaPublicoService::eliminar($multimedia->getRawOriginal('url_archivo'));
         }
 
         $noticia->delete();

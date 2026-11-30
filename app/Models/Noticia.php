@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\MediaPublicoService;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -32,6 +33,14 @@ class Noticia extends Model
     protected $casts = [
         'fecha_publicacion' => 'date',
     ];
+
+    /**
+     * Resuelve imágenes subidas localmente con la URL completa del portal (/media/...).
+     */
+    public function getImagenPrincipalAttribute(?string $value): ?string
+    {
+        return MediaPublicoService::urlPublica($value);
+    }
 
     /**
      * Relación con el autor o personal que registró la noticia.

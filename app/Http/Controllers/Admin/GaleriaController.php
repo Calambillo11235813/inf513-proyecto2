@@ -7,6 +7,7 @@ use App\Http\Requests\StoreGaleriaRequest;
 use App\Models\Auditoria;
 use App\Models\GaleriaMultimedia;
 use App\Models\Noticia;
+use App\Services\MediaPublicoService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Storage;
 
@@ -49,10 +50,7 @@ class GaleriaController extends Controller
         $multimedia = GaleriaMultimedia::findOrFail($id);
         $titulo = $multimedia->titulo;
 
-        if (str_starts_with($multimedia->url_archivo, '/storage/')) {
-            $path = str_replace('/storage/', '', $multimedia->url_archivo);
-            Storage::disk('public')->delete($path);
-        }
+        MediaPublicoService::eliminar($multimedia->getRawOriginal('url_archivo'));
 
         $multimedia->delete();
 

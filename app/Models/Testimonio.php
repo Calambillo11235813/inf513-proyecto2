@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\MediaPublicoService;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -26,6 +27,14 @@ class Testimonio extends Model
         'estado',
         'comunidad_id',
     ];
+
+    /**
+     * Resuelve fotografías subidas localmente con la URL completa del portal (/media/...).
+     */
+    public function getFotografiaAttribute(?string $value): ?string
+    {
+        return MediaPublicoService::urlPublica($value);
+    }
 
     /**
      * Comunidad a la que pertenece el beneficiario o artesano.
