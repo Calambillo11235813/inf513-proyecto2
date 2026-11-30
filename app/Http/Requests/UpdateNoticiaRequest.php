@@ -32,6 +32,7 @@ class UpdateNoticiaRequest extends FormRequest
             'fecha_publicacion' => ['nullable', 'date'],
             'imagen_archivo' => ['nullable', 'file', 'image', 'mimes:jpeg,png,jpg,webp', 'max:5120'],
             'imagen_principal' => ['nullable', 'string', 'max:255'],
+            'eliminar_imagen' => ['nullable', 'boolean'],
         ];
     }
 

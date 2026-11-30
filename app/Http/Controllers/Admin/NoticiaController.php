@@ -21,6 +21,7 @@ use Inertia\Response;
  */
 class NoticiaController extends Controller
 {
+    public const IMAGEN_PREDETERMINADA = 'https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?w=800&auto=format&fit=crop&q=80';
     /**
      * Lista las noticias registradas con filtros por búsqueda y estado.
      */
@@ -74,7 +75,7 @@ class NoticiaController extends Controller
             $path = $request->file('imagen_archivo')->store('noticias', 'public');
             $data['imagen_principal'] = '/storage/' . $path;
         } elseif (empty($data['imagen_principal'])) {
-            $data['imagen_principal'] = 'https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?w=800&auto=format&fit=crop&q=80';
+            $data['imagen_principal'] = self::IMAGEN_PREDETERMINADA;
         }
 
         $noticia = Noticia::create($data);
@@ -96,6 +97,7 @@ class NoticiaController extends Controller
 
         return Inertia::render('Admin/Noticias/Edit', [
             'noticia' => $noticia,
+            'imagenPredeterminada' => self::IMAGEN_PREDETERMINADA,
         ]);
     }
 
@@ -106,12 +108,18 @@ class NoticiaController extends Controller
     {
         $noticia = Noticia::findOrFail($id);
         $data = $request->validated();
+        $eliminarImagen = $request->boolean('eliminar_imagen');
+        unset($data['eliminar_imagen'], $data['imagen_archivo'], $data['imagen_principal']);
 
         if ($request->hasFile('imagen_archivo')) {
             // Eliminar imagen anterior si era local
             MediaPublicoService::eliminar($noticia->getRawOriginal('imagen_principal'));
             $path = $request->file('imagen_archivo')->store('noticias', 'public');
             $data['imagen_principal'] = '/storage/' . $path;
+        } elseif ($eliminarImagen) {
+            // Eliminar imagen anterior si era local y restaurar la portada predeterminada
+            MediaPublicoService::eliminar($noticia->getRawOriginal('imagen_principal'));
+            $data['imagen_principal'] = self::IMAGEN_PREDETERMINADA;
         }
 
         $noticia->update($data);

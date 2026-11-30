@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Head, Link, useForm, router } from '@inertiajs/react';
 import AdminLayout from '@/Layouts/AdminLayout';
 import GaleriaModal from './GaleriaModal';
@@ -7,7 +7,9 @@ import GaleriaLista from './GaleriaLista';
 /**
  * Edición de Noticia y Gestión de Galería Multimedia (CU-03, RF-01, RF-02).
  */
-export default function Edit({ noticia }) {
+export default function Edit({ noticia, imagenPredeterminada }) {
+    const fileInputRef = useRef(null);
+
     const { data, setData, post, processing, errors } = useForm({
         _method: 'PUT',
         titulo: noticia.titulo || '',
@@ -16,24 +18,79 @@ export default function Edit({ noticia }) {
         estado: noticia.estado || 'Publicado',
         fecha_publicacion: noticia.fecha_publicacion ? noticia.fecha_publicacion.split('T')[0] : '',
         imagen_archivo: null,
-        imagen_principal: noticia.imagen_principal || '',
+        eliminar_imagen: false,
     });
 
     const [modalGaleriaOpen, setModalGaleriaOpen] = useState(false);
     const [previewUrl, setPreviewUrl] = useState(noticia.imagen_principal);
 
+    const esPredeterminadaActual =
+        !noticia.imagen_principal || noticia.imagen_principal === imagenPredeterminada;
+
+    useEffect(() => {
+        if (!data.imagen_archivo && !data.eliminar_imagen) {
+            setPreviewUrl(noticia.imagen_principal);
+        }
+    }, [noticia.imagen_principal]);
+
     const handleFileChange = (e) => {
         const file = e.target.files[0];
         if (file) {
-            setData('imagen_archivo', file);
+            setData((prev) => ({
+                ...prev,
+                imagen_archivo: file,
+                eliminar_imagen: false,
+            }));
             setPreviewUrl(URL.createObjectURL(file));
         }
+    };
+
+    const handleCancelarNuevaImagen = () => {
+        setData((prev) => ({
+            ...prev,
+            imagen_archivo: null,
+            eliminar_imagen: false,
+        }));
+        if (fileInputRef.current) {
+            fileInputRef.current.value = '';
+        }
+        setPreviewUrl(noticia.imagen_principal);
+    };
+
+    const handleQuitarPortada = () => {
+        setData((prev) => ({
+            ...prev,
+            imagen_archivo: null,
+            eliminar_imagen: true,
+        }));
+        if (fileInputRef.current) {
+            fileInputRef.current.value = '';
+        }
+        setPreviewUrl(imagenPredeterminada);
+    };
+
+    const handleDeshacerQuitar = () => {
+        setData((prev) => ({
+            ...prev,
+            eliminar_imagen: false,
+        }));
+        setPreviewUrl(noticia.imagen_principal);
     };
 
     const handleSubmit = (e) => {
         e.preventDefault();
         post(route('admin.noticias.update', noticia.id_noticia), {
             forceFormData: true,
+            onSuccess: () => {
+                setData((prev) => ({
+                    ...prev,
+                    imagen_archivo: null,
+                    eliminar_imagen: false,
+                }));
+                if (fileInputRef.current) {
+                    fileInputRef.current.value = '';
+                }
+            },
         });
     };
 
@@ -115,19 +172,79 @@ export default function Edit({ noticia }) {
 
                     {/* Imagen Principal */}
                     <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
-                        <div>
-                            <label className="block font-semibold text-slate-700 uppercase mb-1">Actualizar Portada (Opcional)</label>
+                        <div className="space-y-1.5">
+                            <label className="block font-semibold text-slate-700 uppercase">Actualizar Portada (Opcional)</label>
                             <input
+                                ref={fileInputRef}
                                 type="file"
                                 accept="image/*"
                                 onChange={handleFileChange}
                                 className="w-full file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 cursor-pointer"
                             />
+                            <p className="text-[11px] text-slate-500">
+                                Formatos permitidos: JPG, PNG o WebP (máx. 5 MB).
+                            </p>
+                            {errors.imagen_archivo && (
+                                <p className="text-red-600 text-[11px] font-medium">{errors.imagen_archivo}</p>
+                            )}
                         </div>
+
                         {previewUrl && (
-                            <div className="flex items-center space-x-3">
-                                <img src={previewUrl} alt="Portada" className="h-20 w-32 object-cover rounded-lg border border-slate-200 shadow-xs" />
-                                <span className="text-[11px] text-slate-500">Portada activa</span>
+                            <div className="flex items-center gap-3">
+                                <img
+                                    src={previewUrl}
+                                    alt="Portada"
+                                    className="h-20 w-32 object-cover rounded-lg border border-slate-200 shadow-xs shrink-0 bg-white"
+                                />
+                                <div className="flex flex-col items-start gap-1.5 min-w-0">
+                                    {data.imagen_archivo ? (
+                                        <>
+                                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-700">
+                                                Nueva portada lista para guardar
+                                            </span>
+                                            <button
+                                                type="button"
+                                                onClick={handleCancelarNuevaImagen}
+                                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold text-slate-600 bg-white border border-slate-300 hover:bg-slate-100 transition"
+                                            >
+                                                Cancelar selección
+                                            </button>
+                                        </>
+                                    ) : data.eliminar_imagen ? (
+                                        <>
+                                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800">
+                                                Se restaurará la predeterminada al guardar
+                                            </span>
+                                            <button
+                                                type="button"
+                                                onClick={handleDeshacerQuitar}
+                                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-100 transition"
+                                            >
+                                                Deshacer
+                                            </button>
+                                        </>
+                                    ) : esPredeterminadaActual ? (
+                                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-200 text-slate-600">
+                                            Portada predeterminada
+                                        </span>
+                                    ) : (
+                                        <>
+                                            <span className="text-[11px] font-medium text-slate-500">
+                                                Portada activa
+                                            </span>
+                                            <button
+                                                type="button"
+                                                onClick={handleQuitarPortada}
+                                                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold text-red-600 bg-white border border-red-200 hover:bg-red-50 hover:border-red-300 transition"
+                                            >
+                                                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                                </svg>
+                                                Quitar y usar predeterminada
+                                            </button>
+                                        </>
+                                    )}
+                                </div>
                             </div>
                         )}
                     </div>
