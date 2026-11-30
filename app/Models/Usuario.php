@@ -53,6 +53,24 @@ class Usuario extends Authenticatable
     }
 
     /**
+     * La tabla feder.usuario no posee columna remember_token; se deshabilita para evitar SQLSTATE[42703].
+     */
+    public function getRememberToken(): ?string
+    {
+        return null;
+    }
+
+    public function setRememberToken($value): void
+    {
+        // Sin columna remember_token en el esquema físico feder.usuario
+    }
+
+    public function getRememberTokenName(): string
+    {
+        return '';
+    }
+
+    /**
      * Relación con el rol del usuario.
      */
     public function rol(): BelongsTo

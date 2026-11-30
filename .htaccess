@@ -1,0 +1,18 @@
+# Protección de la raíz del proyecto Laravel en despliegues por subdirectorio (Apache 2.4 / Fedora Linux)
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # 1. Bloquear acceso directo a archivos y carpetas ocultas (.env, .git, .htaccess, etc.)
+    RewriteRule (^|/)\.(?!well-known/) - [F,L]
+
+    # 2. Bloquear acceso directo a directorios internos de Laravel y dependencias
+    RewriteRule ^(app|bootstrap|config|database|node_modules|resources|routes|storage|tests|vendor)(/|$) - [F,L,NC]
+
+    # 3. Bloquear archivos sensibles en la raíz del proyecto
+    RewriteRule ^(artisan|composer\.(json|lock)|package(-lock)?\.json|phpunit\.xml|jsconfig\.json|.*\.md|.*\.log|.*\.sql|.*\.bat|.*\.config\.js)$ - [F,L,NC]
+
+    # 4. Redirigir la raíz del proyecto hacia /public/
+    RewriteRule ^$ public/ [R=302,L]
+</IfModule>
