@@ -15,9 +15,11 @@ export default function ComunidadModal({ comunidad, isOpen, onClose }) {
         mapa_url: '',
         estado: 'Activa',
         imagen_archivo: null,
+        imagen_url: '',
         eliminar_imagen: false,
     });
 
+    const [modoImagen, setModoImagen] = useState('archivo'); // 'archivo' | 'url'
     const [previewImagen, setPreviewImagen] = useState('');
 
     // Carga los datos de la comunidad al editar o limpia el formulario al crear
@@ -28,6 +30,11 @@ export default function ComunidadModal({ comunidad, isOpen, onClose }) {
         }
 
         if (comunidad) {
+            const esUrlExterna = Boolean(
+                comunidad.imagen_url &&
+                /^https?:\/\//i.test(comunidad.imagen_url) &&
+                !comunidad.imagen_url.includes('/media/comunidades/')
+            );
             setData({
                 _method: 'PUT',
                 nombre: comunidad.nombre || '',
@@ -36,8 +43,10 @@ export default function ComunidadModal({ comunidad, isOpen, onClose }) {
                 mapa_url: comunidad.mapa_url || '',
                 estado: comunidad.estado || 'Activa',
                 imagen_archivo: null,
+                imagen_url: esUrlExterna ? comunidad.imagen_url : '',
                 eliminar_imagen: false,
             });
+            setModoImagen(esUrlExterna ? 'url' : 'archivo');
             setPreviewImagen(comunidad.imagen_url || '');
         } else {
             reset();
@@ -49,8 +58,10 @@ export default function ComunidadModal({ comunidad, isOpen, onClose }) {
                 mapa_url: '',
                 estado: 'Activa',
                 imagen_archivo: null,
+                imagen_url: '',
                 eliminar_imagen: false,
             });
+            setModoImagen('archivo');
             setPreviewImagen('');
         }
     }, [comunidad, isOpen]);
@@ -63,16 +74,32 @@ export default function ComunidadModal({ comunidad, isOpen, onClose }) {
             setData((prev) => ({
                 ...prev,
                 imagen_archivo: file,
+                imagen_url: '',
                 eliminar_imagen: false,
             }));
             setPreviewImagen(URL.createObjectURL(file));
         }
     };
 
+    const handleUrlImagenChange = (e) => {
+        const url = e.target.value;
+        setData((prev) => ({
+            ...prev,
+            imagen_url: url,
+            imagen_archivo: null,
+            eliminar_imagen: false,
+        }));
+        if (fileInputRef.current) {
+            fileInputRef.current.value = '';
+        }
+        setPreviewImagen(url.trim() || (comunidad?.imagen_url || ''));
+    };
+
     const handleCancelarNuevaImagen = () => {
         setData((prev) => ({
             ...prev,
             imagen_archivo: null,
+            imagen_url: '',
             eliminar_imagen: false,
         }));
         if (fileInputRef.current) {
@@ -85,6 +112,7 @@ export default function ComunidadModal({ comunidad, isOpen, onClose }) {
         setData((prev) => ({
             ...prev,
             imagen_archivo: null,
+            imagen_url: '',
             eliminar_imagen: true,
         }));
         if (fileInputRef.current) {
@@ -166,20 +194,54 @@ export default function ComunidadModal({ comunidad, isOpen, onClose }) {
                         </div>
                     </div>
 
-                    {/* Imagen de la Comunidad */}
+                    {/* Imagen de la Comunidad (Archivo o URL) */}
                     <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-2.5">
-                        <label className="block font-semibold text-slate-700 uppercase">
-                            🖼️ Imagen de la Comunidad (Opcional)
-                        </label>
-                        <input
-                            ref={fileInputRef}
-                            type="file"
-                            accept="image/*"
-                            onChange={handleFileChange}
-                            className="w-full file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-green-50 file:text-green-800 hover:file:bg-green-100 cursor-pointer"
-                        />
-                        <p className="text-[10px] text-slate-500">Formatos permitidos: JPG, PNG o WebP (máx. 5 MB).</p>
-                        {errors.imagen_archivo && <p className="text-red-600 text-[11px] font-medium">{errors.imagen_archivo}</p>}
+                        <div className="flex items-center justify-between gap-2">
+                            <label className="font-semibold text-slate-700 uppercase">
+                                🖼️ Imagen de la Comunidad (Opcional)
+                            </label>
+                            <div className="inline-flex rounded-lg bg-slate-200/70 p-0.5 text-[11px]">
+                                <button
+                                    type="button"
+                                    onClick={() => setModoImagen('archivo')}
+                                    className={`px-2 py-0.5 rounded-md font-semibold transition ${modoImagen === 'archivo' ? 'bg-white text-green-800 shadow-xs' : 'text-slate-600 hover:text-slate-800'}`}
+                                >
+                                    Subir archivo
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => setModoImagen('url')}
+                                    className={`px-2 py-0.5 rounded-md font-semibold transition ${modoImagen === 'url' ? 'bg-white text-green-800 shadow-xs' : 'text-slate-600 hover:text-slate-800'}`}
+                                >
+                                    Pegar URL
+                                </button>
+                            </div>
+                        </div>
+
+                        {modoImagen === 'archivo' ? (
+                            <div>
+                                <input
+                                    ref={fileInputRef}
+                                    type="file"
+                                    accept="image/*"
+                                    onChange={handleFileChange}
+                                    className="w-full file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-green-50 file:text-green-800 hover:file:bg-green-100 cursor-pointer"
+                                />
+                                <p className="text-[10px] text-slate-500 mt-1">Formatos permitidos: JPG, PNG o WebP (máx. 5 MB).</p>
+                                {errors.imagen_archivo && <p className="text-red-600 text-[11px] font-medium mt-1">{errors.imagen_archivo}</p>}
+                            </div>
+                        ) : (
+                            <div>
+                                <input
+                                    type="url"
+                                    value={data.imagen_url}
+                                    onChange={handleUrlImagenChange}
+                                    placeholder="https://ejemplo.com/comunidad.jpg"
+                                    className="w-full px-3 py-1.5 rounded-lg border border-slate-300 font-mono text-[11px] bg-white focus:ring-green-600 focus:border-green-600"
+                                />
+                                {errors.imagen_url && <p className="text-red-600 text-[11px] font-medium mt-1">{errors.imagen_url}</p>}
+                            </div>
+                        )}
 
                         {(previewImagen || data.eliminar_imagen) && (
                             <div className="flex items-center justify-between gap-3 pt-1">

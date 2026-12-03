@@ -2,6 +2,7 @@ import React from 'react';
 import { Head, Link } from '@inertiajs/react';
 import PublicLayout from '@/Layouts/PublicLayout';
 import ShareButtons from '@/Components/ShareButtons';
+import MediaFrame from '@/Components/MediaFrame';
 
 /**
  * Ficha pública de una Comunidad (CU-04): programas, testimonios y noticias relacionadas.
@@ -34,13 +35,11 @@ export default function Show({ comunidad, noticias }) {
                 {/* Encabezado de la ficha */}
                 <header className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
                     {comunidad.imagen_url && (
-                        <div className="w-full h-64 sm:h-80 bg-slate-100 overflow-hidden">
-                            <img
-                                src={comunidad.imagen_url}
-                                alt={comunidad.nombre}
-                                className="w-full h-full object-cover"
-                            />
-                        </div>
+                        <MediaFrame
+                            src={comunidad.imagen_url}
+                            alt={comunidad.nombre}
+                            className="h-60 sm:h-80"
+                        />
                     )}
                     <div className="p-6 sm:p-8">
                         <p className="text-xs font-bold text-green-700 uppercase tracking-wider">📍 {comunidad.ubicacion}</p>

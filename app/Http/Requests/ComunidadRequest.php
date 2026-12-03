@@ -32,6 +32,7 @@ class ComunidadRequest extends FormRequest
             'mapa_url'        => ['nullable', 'string', 'max:500'],
             'estado'          => ['required', 'in:Activa,Inactiva'],
             'imagen_archivo'  => ['nullable', 'file', 'image', 'mimes:jpeg,png,jpg,webp', 'max:5120'],
+            'imagen_url'      => ['nullable', 'string', 'max:1000'],
             'eliminar_imagen' => ['nullable', 'boolean'],
         ];
     }
@@ -51,6 +52,7 @@ class ComunidadRequest extends FormRequest
             'imagen_archivo.image'   => 'El archivo seleccionado debe ser una imagen válida.',
             'imagen_archivo.mimes'   => 'La imagen debe estar en formato JPG, PNG o WebP.',
             'imagen_archivo.max'     => 'La imagen no puede superar los 5 MB.',
+            'imagen_url.max'         => 'El enlace de imagen no puede superar los 1000 caracteres.',
         ];
     }
 }

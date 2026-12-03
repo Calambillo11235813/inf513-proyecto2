@@ -1,6 +1,7 @@
 import React from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import PublicLayout from '@/Layouts/PublicLayout';
+import MediaFrame from '@/Components/MediaFrame';
 
 /**
  * Catálogo Público de Noticias y Experiencias Comunitarias (CU-03).
@@ -74,14 +75,15 @@ export default function Index({ noticias, testimonios, filtros }) {
                                 >
                                     <div>
                                         <div className="relative h-48 overflow-hidden bg-slate-100">
-                                            <img
+                                            <MediaFrame
                                                 src={n.imagen_principal}
                                                 alt={n.titulo}
-                                                className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
-                                                onError={(e) => { e.target.src = 'https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?w=600'; }}
+                                                fallbackSrc="https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?w=600"
+                                                className="h-48"
+                                                imgClassName="group-hover:scale-105 transition duration-300"
                                             />
                                             {n.galerias_count > 0 && (
-                                                <span className="absolute bottom-2 right-2 px-2 py-1 rounded-md text-[10px] font-bold bg-slate-900/80 text-white flex items-center space-x-1">
+                                                <span className="absolute bottom-2 right-2 z-20 px-2 py-1 rounded-md text-[10px] font-bold bg-slate-900/80 text-white flex items-center space-x-1">
                                                     <span>📷</span>
                                                     <span>+{n.galerias_count} fotos</span>
                                                 </span>

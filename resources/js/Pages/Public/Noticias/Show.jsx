@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Head, Link } from '@inertiajs/react';
 import PublicLayout from '@/Layouts/PublicLayout';
 import ShareButtons from '@/Components/ShareButtons';
+import MediaFrame from '@/Components/MediaFrame';
 
 /**
  * Función auxiliar para formatear enlaces de YouTube a formato embed.
@@ -67,12 +68,12 @@ export default function Show({ noticia, relacionadas }) {
                 </div>
 
                 {/* Fotografía de Portada Principal */}
-                <div className="rounded-3xl overflow-hidden shadow-md border border-slate-200 max-h-[460px] bg-slate-100">
-                    <img
+                <div className="rounded-3xl overflow-hidden shadow-md border border-slate-200">
+                    <MediaFrame
                         src={noticia.imagen_principal}
                         alt={noticia.titulo}
-                        className="w-full h-full object-cover"
-                        onError={(e) => { e.target.src = 'https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?w=1000'; }}
+                        fallbackSrc="https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?w=1000"
+                        className="h-[260px] sm:h-[400px]"
                     />
                 </div>
 

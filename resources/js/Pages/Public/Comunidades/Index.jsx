@@ -2,6 +2,7 @@ import React from 'react';
 import { Head, Link } from '@inertiajs/react';
 import PublicLayout from '@/Layouts/PublicLayout';
 import FiltroComunidades from './FiltroComunidades';
+import MediaFrame from '@/Components/MediaFrame';
 
 /**
  * Catálogo público de Comunidades y Programas Productivos (CU-04).
@@ -54,13 +55,11 @@ export default function Index({ comunidades, filtros, rubros, ubicaciones, total
                     {comunidades.length > 0 ? comunidades.map((c) => (
                         <article key={c.id_comunidad} className="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg transition flex flex-col overflow-hidden">
                             {c.imagen_url ? (
-                                <div className="h-44 w-full overflow-hidden bg-slate-100">
-                                    <img
-                                        src={c.imagen_url}
-                                        alt={c.nombre}
-                                        className="w-full h-full object-cover"
-                                    />
-                                </div>
+                                <MediaFrame
+                                    src={c.imagen_url}
+                                    alt={c.nombre}
+                                    className="h-44"
+                                />
                             ) : (
                                 <div className="h-2 bg-gradient-to-r from-green-700 to-orange-500" />
                             )}
