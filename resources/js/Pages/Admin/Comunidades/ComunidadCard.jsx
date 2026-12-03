@@ -11,34 +11,43 @@ export default function ComunidadCard({ comunidad, onEditar, onEliminar, onNuevo
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
             {/* Cabecera de la ficha comunitaria */}
             <div className="p-5 border-b border-slate-100 flex flex-col md:flex-row md:items-start justify-between gap-3">
-                <div className="min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap">
-                        <h3 className="font-bold text-slate-900 text-base">{comunidad.nombre}</h3>
-                        <StatusBadge status={comunidad.estado} />
-                    </div>
-                    <div className="flex items-center gap-2 flex-wrap mt-0.5">
-                        <p className="text-[11px] text-green-700 font-semibold">📍 {comunidad.ubicacion}</p>
-                        <a
-                            href={
-                                comunidad.mapa_url && /^https?:\/\//i.test(comunidad.mapa_url.trim())
-                                    ? comunidad.mapa_url.trim()
-                                    : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                                        comunidad.mapa_url?.trim() || `${comunidad.nombre}, ${comunidad.ubicacion}, Bolivia`
-                                    )}`
-                            }
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-[10px] font-semibold text-emerald-700 hover:underline bg-emerald-50 px-2 py-0.5 rounded-full"
-                        >
-                            🗺️ Ver mapa ↗
-                        </a>
-                    </div>
-                    {comunidad.descripcion && (
-                        <p className="text-xs text-slate-600 mt-2 leading-relaxed line-clamp-2">{comunidad.descripcion}</p>
+                <div className="flex items-start gap-4 min-w-0">
+                    {comunidad.imagen_url && (
+                        <img
+                            src={comunidad.imagen_url}
+                            alt={comunidad.nombre}
+                            className="w-20 h-20 object-cover rounded-xl border border-slate-200 shadow-xs shrink-0 bg-slate-50"
+                        />
                     )}
-                    <div className="flex gap-3 mt-2 text-[11px] text-slate-500">
-                        <span>🛠️ {comunidad.programas_count} programas</span>
-                        <span>💬 {comunidad.testimonios_count} testimonios</span>
+                    <div className="min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                            <h3 className="font-bold text-slate-900 text-base">{comunidad.nombre}</h3>
+                            <StatusBadge status={comunidad.estado} />
+                        </div>
+                        <div className="flex items-center gap-2 flex-wrap mt-0.5">
+                            <p className="text-[11px] text-green-700 font-semibold">📍 {comunidad.ubicacion}</p>
+                            <a
+                                href={
+                                    comunidad.mapa_url && /^https?:\/\//i.test(comunidad.mapa_url.trim())
+                                        ? comunidad.mapa_url.trim()
+                                        : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                                            comunidad.mapa_url?.trim() || `${comunidad.nombre}, ${comunidad.ubicacion}, Bolivia`
+                                        )}`
+                                }
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-[10px] font-semibold text-emerald-700 hover:underline bg-emerald-50 px-2 py-0.5 rounded-full"
+                            >
+                                🗺️ Ver mapa ↗
+                            </a>
+                        </div>
+                        {comunidad.descripcion && (
+                            <p className="text-xs text-slate-600 mt-2 leading-relaxed line-clamp-2">{comunidad.descripcion}</p>
+                        )}
+                        <div className="flex gap-3 mt-2 text-[11px] text-slate-500">
+                            <span>🛠️ {comunidad.programas_count} programas</span>
+                            <span>💬 {comunidad.testimonios_count} testimonios</span>
+                        </div>
                     </div>
                 </div>
                 <div className="flex items-center gap-2 flex-shrink-0 text-[11px]">

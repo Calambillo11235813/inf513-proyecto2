@@ -32,12 +32,23 @@ export default function Show({ comunidad, noticias }) {
 
             <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 space-y-10">
                 {/* Encabezado de la ficha */}
-                <header className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-sm">
-                    <p className="text-xs font-bold text-green-700 uppercase tracking-wider">📍 {comunidad.ubicacion}</p>
-                    <h1 className="text-3xl font-extrabold text-slate-900 mt-1">{comunidad.nombre}</h1>
-                    {comunidad.descripcion && (
-                        <p className="text-sm text-slate-700 leading-relaxed mt-3 whitespace-pre-line">{comunidad.descripcion}</p>
+                <header className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+                    {comunidad.imagen_url && (
+                        <div className="w-full h-64 sm:h-80 bg-slate-100 overflow-hidden">
+                            <img
+                                src={comunidad.imagen_url}
+                                alt={comunidad.nombre}
+                                className="w-full h-full object-cover"
+                            />
+                        </div>
                     )}
+                    <div className="p-6 sm:p-8">
+                        <p className="text-xs font-bold text-green-700 uppercase tracking-wider">📍 {comunidad.ubicacion}</p>
+                        <h1 className="text-3xl font-extrabold text-slate-900 mt-1">{comunidad.nombre}</h1>
+                        {comunidad.descripcion && (
+                            <p className="text-sm text-slate-700 leading-relaxed mt-3 whitespace-pre-line">{comunidad.descripcion}</p>
+                        )}
+                    </div>
                 </header>
 
                 {/* Ubicación Geográfica interactiva */}

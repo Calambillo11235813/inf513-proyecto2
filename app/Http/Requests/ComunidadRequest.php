@@ -26,11 +26,13 @@ class ComunidadRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'nombre'      => ['required', 'string', 'max:100'],
-            'descripcion' => ['nullable', 'string', 'max:2000'],
-            'ubicacion'   => ['required', 'string', 'max:255'],
-            'mapa_url'    => ['nullable', 'string', 'max:500'],
-            'estado'      => ['required', 'in:Activa,Inactiva'],
+            'nombre'          => ['required', 'string', 'max:100'],
+            'descripcion'     => ['nullable', 'string', 'max:2000'],
+            'ubicacion'       => ['required', 'string', 'max:255'],
+            'mapa_url'        => ['nullable', 'string', 'max:500'],
+            'estado'          => ['required', 'in:Activa,Inactiva'],
+            'imagen_archivo'  => ['nullable', 'file', 'image', 'mimes:jpeg,png,jpg,webp', 'max:5120'],
+            'eliminar_imagen' => ['nullable', 'boolean'],
         ];
     }
 
@@ -42,10 +44,13 @@ class ComunidadRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'nombre.required'    => 'El nombre de la comunidad es obligatorio.',
-            'nombre.max'         => 'El nombre no puede superar los 100 caracteres.',
-            'ubicacion.required' => 'La ubicación (municipio/provincia) es obligatoria.',
-            'estado.in'          => 'El estado debe ser Activa o Inactiva.',
+            'nombre.required'        => 'El nombre de la comunidad es obligatorio.',
+            'nombre.max'             => 'El nombre no puede superar los 100 caracteres.',
+            'ubicacion.required'     => 'La ubicación (municipio/provincia) es obligatoria.',
+            'estado.in'              => 'El estado debe ser Activa o Inactiva.',
+            'imagen_archivo.image'   => 'El archivo seleccionado debe ser una imagen válida.',
+            'imagen_archivo.mimes'   => 'La imagen debe estar en formato JPG, PNG o WebP.',
+            'imagen_archivo.max'     => 'La imagen no puede superar los 5 MB.',
         ];
     }
 }

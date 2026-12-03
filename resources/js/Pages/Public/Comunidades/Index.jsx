@@ -53,7 +53,17 @@ export default function Index({ comunidades, filtros, rubros, ubicaciones, total
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     {comunidades.length > 0 ? comunidades.map((c) => (
                         <article key={c.id_comunidad} className="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg transition flex flex-col overflow-hidden">
-                            <div className="h-2 bg-gradient-to-r from-green-700 to-orange-500" />
+                            {c.imagen_url ? (
+                                <div className="h-44 w-full overflow-hidden bg-slate-100">
+                                    <img
+                                        src={c.imagen_url}
+                                        alt={c.nombre}
+                                        className="w-full h-full object-cover"
+                                    />
+                                </div>
+                            ) : (
+                                <div className="h-2 bg-gradient-to-r from-green-700 to-orange-500" />
+                            )}
                             <div className="p-5 flex-1">
                                 <div className="flex items-start justify-between gap-2">
                                     <h3 className="font-bold text-slate-900 text-lg leading-snug">{c.nombre}</h3>

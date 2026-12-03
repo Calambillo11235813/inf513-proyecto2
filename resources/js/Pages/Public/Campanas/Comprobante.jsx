@@ -12,7 +12,6 @@ export default function Comprobante({ aporte }) {
     const pago = campana?.config_pago || {};
     const tieneCuenta = Boolean(pago.banco || pago.numero_cuenta || pago.titular);
     const esConfirmado = aporte.estado === 'Confirmado';
-    const esStripe = aporte.modalidad === 'Tarjeta (Stripe)';
     const formatearBs = (val) =>
         new Intl.NumberFormat('es-BO', { style: 'currency', currency: 'BOB' }).format(val || 0);
 
@@ -107,27 +106,11 @@ export default function Comprobante({ aporte }) {
                         </div>
 
                         {/* Instrucciones según Modalidad */}
-                        {esStripe && esConfirmado ? (
-                            <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 space-y-1.5">
-                                <p className="font-bold flex items-center space-x-1.5">
-                                    <span>💳</span>
-                                    <span>Pago en línea confirmado con Stripe (BOB)</span>
-                                </p>
-                                <p className="leading-relaxed">
-                                    Tu pago con tarjeta por <strong>{formatearBs(aporte.monto)}</strong> fue verificado automáticamente y ya se encuentra sumado al avance de la campaña. No necesitas realizar ningún paso adicional.
-                                </p>
-                            </div>
-                        ) : (
                         <div className="p-4 rounded-xl bg-amber-50/60 border border-amber-200 text-xs text-amber-900 space-y-2">
                             <p className="font-bold flex items-center space-x-1.5">
                                 <span>📌</span>
                                 <span>Pasos finales para la confirmación de su aporte:</span>
                             </p>
-                            {esStripe && (
-                                <p className="leading-relaxed">
-                                    Tu transacción con tarjeta en Stripe (código <strong>{aporte.codigo_comprobante}</strong>) se encuentra en verificación. Si completaste el pago, el estado se actualizará a <strong>Confirmado</strong> automáticamente.
-                                </p>
-                            )}
                             {aporte.modalidad === 'QR' && (
                                 <div className="space-y-3">
                                     <p>
@@ -189,7 +172,6 @@ export default function Comprobante({ aporte }) {
                                 </p>
                             )}
                         </div>
-                        )}
 
                         {/* Acciones */}
                         <div className="pt-2 flex flex-col sm:flex-row justify-between items-center gap-3 print:hidden">

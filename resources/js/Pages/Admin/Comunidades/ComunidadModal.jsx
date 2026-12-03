@@ -1,41 +1,114 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useForm } from '@inertiajs/react';
 
 /**
  * Modal de registro / edición de ficha comunitaria (CU-04, RF-05).
  */
 export default function ComunidadModal({ comunidad, isOpen, onClose }) {
-    const { data, setData, post, put, processing, errors, reset, clearErrors } = useForm({
+    const fileInputRef = useRef(null);
+
+    const { data, setData, post, processing, errors, reset, clearErrors } = useForm({
+        _method: 'POST',
         nombre: '',
         descripcion: '',
         ubicacion: '',
         mapa_url: '',
         estado: 'Activa',
+        imagen_archivo: null,
+        eliminar_imagen: false,
     });
+
+    const [previewImagen, setPreviewImagen] = useState('');
 
     // Carga los datos de la comunidad al editar o limpia el formulario al crear
     useEffect(() => {
         clearErrors();
+        if (fileInputRef.current) {
+            fileInputRef.current.value = '';
+        }
+
         if (comunidad) {
             setData({
+                _method: 'PUT',
                 nombre: comunidad.nombre || '',
                 descripcion: comunidad.descripcion || '',
                 ubicacion: comunidad.ubicacion || '',
                 mapa_url: comunidad.mapa_url || '',
                 estado: comunidad.estado || 'Activa',
+                imagen_archivo: null,
+                eliminar_imagen: false,
             });
+            setPreviewImagen(comunidad.imagen_url || '');
         } else {
             reset();
+            setData({
+                _method: 'POST',
+                nombre: '',
+                descripcion: '',
+                ubicacion: '',
+                mapa_url: '',
+                estado: 'Activa',
+                imagen_archivo: null,
+                eliminar_imagen: false,
+            });
+            setPreviewImagen('');
         }
     }, [comunidad, isOpen]);
 
     if (!isOpen) return null;
 
+    const handleFileChange = (e) => {
+        const file = e.target.files[0];
+        if (file) {
+            setData((prev) => ({
+                ...prev,
+                imagen_archivo: file,
+                eliminar_imagen: false,
+            }));
+            setPreviewImagen(URL.createObjectURL(file));
+        }
+    };
+
+    const handleCancelarNuevaImagen = () => {
+        setData((prev) => ({
+            ...prev,
+            imagen_archivo: null,
+            eliminar_imagen: false,
+        }));
+        if (fileInputRef.current) {
+            fileInputRef.current.value = '';
+        }
+        setPreviewImagen(comunidad?.imagen_url || '');
+    };
+
+    const handleQuitarImagen = () => {
+        setData((prev) => ({
+            ...prev,
+            imagen_archivo: null,
+            eliminar_imagen: true,
+        }));
+        if (fileInputRef.current) {
+            fileInputRef.current.value = '';
+        }
+        setPreviewImagen('');
+    };
+
+    const handleDeshacerQuitar = () => {
+        setData((prev) => ({
+            ...prev,
+            eliminar_imagen: false,
+        }));
+        setPreviewImagen(comunidad?.imagen_url || '');
+    };
+
     const handleSubmit = (e) => {
         e.preventDefault();
-        const opciones = { onSuccess: () => { onClose(); reset(); } };
+        const opciones = {
+            forceFormData: true,
+            onSuccess: () => { onClose(); reset(); },
+        };
         if (comunidad) {
-            put(route('admin.comunidades.update', comunidad.id_comunidad), opciones);
+            post(route('admin.comunidades.update', comunidad.id_comunidad), opciones);
         } else {
             post(route('admin.comunidades.store'), opciones);
         }
@@ -44,13 +117,13 @@ export default function ComunidadModal({ comunidad, isOpen, onClose }) {
     const inputClass = 'w-full px-3 py-2 rounded-lg border border-slate-300 focus:ring-green-600 focus:border-green-600';
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-            <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-100 text-xs">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 overflow-y-auto">
+            <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-100 text-xs my-auto">
                 <div className="flex justify-between items-center mb-4 pb-3 border-b border-slate-100">
                     <h3 className="font-bold text-slate-800 text-sm">
                         🌾 {comunidad ? 'Editar Ficha Comunitaria' : 'Registrar Nueva Comunidad'}
                     </h3>
-                    <button onClick={onClose} className="text-slate-400 hover:text-slate-600">✕</button>
+                    <button type="button" onClick={onClose} className="text-slate-400 hover:text-slate-600">✕</button>
                 </div>
 
                 <form onSubmit={handleSubmit} className="space-y-4">
@@ -91,6 +164,68 @@ export default function ComunidadModal({ comunidad, isOpen, onClose }) {
                                 <option value="Inactiva">Inactiva</option>
                             </select>
                         </div>
+                    </div>
+
+                    {/* Imagen de la Comunidad */}
+                    <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-2.5">
+                        <label className="block font-semibold text-slate-700 uppercase">
+                            🖼️ Imagen de la Comunidad (Opcional)
+                        </label>
+                        <input
+                            ref={fileInputRef}
+                            type="file"
+                            accept="image/*"
+                            onChange={handleFileChange}
+                            className="w-full file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-green-50 file:text-green-800 hover:file:bg-green-100 cursor-pointer"
+                        />
+                        <p className="text-[10px] text-slate-500">Formatos permitidos: JPG, PNG o WebP (máx. 5 MB).</p>
+                        {errors.imagen_archivo && <p className="text-red-600 text-[11px] font-medium">{errors.imagen_archivo}</p>}
+
+                        {(previewImagen || data.eliminar_imagen) && (
+                            <div className="flex items-center justify-between gap-3 pt-1">
+                                <div className="flex items-center gap-3 min-w-0">
+                                    {previewImagen && (
+                                        <img
+                                            src={previewImagen}
+                                            alt="Vista previa comunidad"
+                                            className="w-20 h-14 object-cover rounded-lg border border-slate-200 bg-white shrink-0"
+                                        />
+                                    )}
+                                    <span className="text-[11px] text-slate-500">
+                                        {data.imagen_archivo
+                                            ? 'Nueva imagen lista para guardar'
+                                            : data.eliminar_imagen
+                                                ? 'La imagen se quitará al guardar'
+                                                : 'Imagen actual de la comunidad'}
+                                    </span>
+                                </div>
+                                {data.imagen_archivo ? (
+                                    <button
+                                        type="button"
+                                        onClick={handleCancelarNuevaImagen}
+                                        className="px-2.5 py-1 rounded-md text-[11px] font-semibold text-slate-600 bg-white border border-slate-300 hover:bg-slate-100 transition shrink-0"
+                                    >
+                                        Cancelar
+                                    </button>
+                                ) : data.eliminar_imagen ? (
+                                    <button
+                                        type="button"
+                                        onClick={handleDeshacerQuitar}
+                                        className="px-2.5 py-1 rounded-md text-[11px] font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-100 transition shrink-0"
+                                    >
+                                        Deshacer
+                                    </button>
+                                ) : (
+                                    <button
+                                        type="button"
+                                        onClick={handleQuitarImagen}
+                                        className="px-2.5 py-1 rounded-md text-[11px] font-semibold text-red-600 bg-white border border-red-200 hover:bg-red-50 transition shrink-0"
+                                    >
+                                        Quitar imagen
+                                    </button>
+                                )}
+                            </div>
+                        )}
                     </div>
 
                     <div>

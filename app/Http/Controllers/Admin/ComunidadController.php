@@ -59,11 +59,16 @@ class ComunidadController extends Controller
     {
         $validated = $request->validated();
         $mapaUrl = $validated['mapa_url'] ?? '';
-        unset($validated['mapa_url']);
+        unset($validated['mapa_url'], $validated['imagen_archivo'], $validated['eliminar_imagen']);
         $validated['usuario_id'] = Auth::id();
 
         $comunidad = Comunidad::create($validated);
         Comunidad::guardarMapaUrl((int) $comunidad->id_comunidad, $mapaUrl);
+
+        if ($request->hasFile('imagen_archivo')) {
+            $path = $request->file('imagen_archivo')->store('comunidades', 'public');
+            Comunidad::guardarImagen((int) $comunidad->id_comunidad, '/storage/' . $path);
+        }
 
         Auditoria::registrar("CREACION_COMUNIDAD [{$comunidad->nombre}]", 'COMUNIDAD');
 
@@ -79,10 +84,19 @@ class ComunidadController extends Controller
         $comunidad = Comunidad::findOrFail($id);
         $validated = $request->validated();
         $mapaUrl = $validated['mapa_url'] ?? '';
-        unset($validated['mapa_url']);
+        $eliminarImagen = $request->boolean('eliminar_imagen');
+        unset($validated['mapa_url'], $validated['imagen_archivo'], $validated['eliminar_imagen']);
 
         $comunidad->update($validated);
         Comunidad::guardarMapaUrl((int) $comunidad->id_comunidad, $mapaUrl);
+
+        if ($request->hasFile('imagen_archivo')) {
+            Comunidad::eliminarImagen((int) $comunidad->id_comunidad);
+            $path = $request->file('imagen_archivo')->store('comunidades', 'public');
+            Comunidad::guardarImagen((int) $comunidad->id_comunidad, '/storage/' . $path);
+        } elseif ($eliminarImagen) {
+            Comunidad::eliminarImagen((int) $comunidad->id_comunidad);
+        }
 
         Auditoria::registrar("ACTUALIZACION_COMUNIDAD [ID: {$id}]", 'COMUNIDAD');
 
@@ -105,6 +119,8 @@ class ComunidadController extends Controller
         }
 
         $nombre = $comunidad->nombre;
+        Comunidad::eliminarImagen((int) $comunidad->id_comunidad);
+        Comunidad::guardarMapaUrl((int) $comunidad->id_comunidad, null);
         $comunidad->delete();
 
         Auditoria::registrar("ELIMINACION_COMUNIDAD [{$nombre}]", 'COMUNIDAD');

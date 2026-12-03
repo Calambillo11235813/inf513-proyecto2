@@ -72,7 +72,6 @@ class AppServiceProvider extends ServiceProvider
     private function buscarCaBundleWindows(): ?string
     {
         $candidatos = [
-            trim((string) config('services.stripe.ca_bundle', '')),
             'C:\\Program Files\\Git\\mingw64\\etc\\ssl\\certs\\ca-bundle.crt',
             'C:\\Program Files\\Git\\usr\\ssl\\certs\\ca-bundle.crt',
             'C:\\xampp\\apache\\bin\\curl-ca-bundle.crt',
